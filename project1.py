@@ -1,4 +1,5 @@
 import json
+import os
 
 ARQUIVO = "tarefas.json"
 
@@ -12,6 +13,11 @@ def carregar_tarefas():
             return json.load(arquivo)
     except FileNotFoundError:
         return []
+
+    except json.JSONDecodeError as erro:
+        raise ValueError(
+            "O arquivo de tarefas está corrompido ou contém JSON inválido."
+        ) from erro
 
 
 def listar_tarefas(dados):
@@ -95,8 +101,11 @@ def excluir_tarefa(tarefas):
     print("Nao encontramos nenhuma tarefa com esse id.")
 # excluir_tarefa(tarefas)
 
-tarefas = carregar_tarefas()
-
+try:
+    tarefas = carregar_tarefas()
+except ValueError as erro:
+    print(f"ERRO: {erro}")
+    exit()
 
 while True:
     print("----------------------- GERENCIADOR DE TAREFAS -----------------------")
